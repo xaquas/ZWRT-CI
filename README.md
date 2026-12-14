@@ -84,3 +84,8 @@ scripts/defconfig.sh          # 唯一一次 defconfig，并校验目标/机型
 bash scripts/build.sh zte_g7615av5 master
 # 可选：BUILD_DIR=/path/to/ZWRT DIY_PLUGINS=common bash scripts/build.sh ...
 ```
+
+
+---
+
+Fork of lu-1991/ZWRT-CI（本 fork 仅用于编译 ZTE ZXSLC SR1010）
