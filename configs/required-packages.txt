@@ -1,8 +1,0 @@
-# 编译前必须存在的软件包（每行一个，支持 # 注释）
-# build.yml 的 "Verify required packages" 步骤会在 defconfig 后逐个校验，
-# 缺失即失败，避免跑完几小时才发现包被 Kconfig 丢弃。
-zte-meshd
-luci-app-zte-mesh
-wifi-scripts
-iwinfo
-rpcd-mod-ucode

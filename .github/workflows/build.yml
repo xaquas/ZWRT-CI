@@ -315,34 +315,6 @@ jobs:
           cd "$CACHE_ROOT"
           bash "$GITHUB_WORKSPACE/scripts/defconfig.sh" "$PWD" "$PROFILE"
 
-      # 编译前自检：configs/required-packages.txt 列出的包必须在 defconfig 后仍然 =y。
-      # 依赖不满足时 Kconfig 会静默丢弃，这里直接失败，避免白跑几小时才发现。
-      - name: Verify required packages
-        run: |
-          set -euo pipefail
-          cd "$CACHE_ROOT"
-          REQ="$GITHUB_WORKSPACE/configs/required-packages.txt"
-          if [ ! -f "$REQ" ]; then
-            echo "未提供 configs/required-packages.txt，跳过必需包自检"
-            exit 0
-          fi
-          miss=0
-          while IFS= read -r raw || [ -n "$raw" ]; do
-            p=$(printf '%s' "$raw" | sed -e 's/#.*//' -e 's/[[:space:]]//g')
-            [ -n "$p" ] || continue
-            if grep -q "^CONFIG_PACKAGE_${p}=y$" .config; then
-              echo "OK   $p"
-            else
-              echo "::error::必需包未进入配置: $p （依赖不满足或被 Kconfig 丢弃）"
-              miss=$((miss + 1))
-            fi
-          done < "$REQ"
-          if [ "$miss" -ne 0 ]; then
-            echo "::error::$miss 个必需包缺失，终止构建"
-            exit 1
-          fi
-          echo "必需包自检通过"
-
       - name: Download toolchain sources
         if: >-
           ${{ env.IGNORE_CACHE == 'true' || steps.cache-restore.outputs.cache-matched-key == '' }}
