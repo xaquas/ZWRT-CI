@@ -8,7 +8,7 @@ env:
   BUILD_ROOT: /workdir
   CACHE_ROOT: /workdir/openwrt
   REPO_URL: https://github.com/fxfall/ZWRT.git
-  UPSTREAM_REF_INPUT: ${{ inputs.upstream_ref || '' }}
+  UPSTREAM_REF_INPUT: ${{ inputs.upstream_ref || 'next' }}
   TZ: Asia/Shanghai
   IGNORE_CACHE: ${{ inputs.ignore_cache || 'false' }}
   UPLOAD_RELEASE: ${{ inputs.upload_release || 'true' }}
@@ -22,7 +22,7 @@ on:
       device:
         description: "机型（all=全部）"
         required: true
-        default: all
+        default: zte_zxslc-sr1010
         type: choice
         options:
           - all
@@ -44,7 +44,7 @@ on:
       upstream_ref:
         description: "上游分支"
         required: false
-        default: master
+        default: next
         type: choice
         options:
           - master
@@ -98,6 +98,8 @@ on:
         options:
           - "false"
           - "true"
+  # 定时任务：每周日 18:00 (UTC) 只编 SR1010 + next 分支。
+  # schedule 触发时 inputs 为空，靠下面的 fallback 默认值决定机型与分支。
   schedule:
     - cron: "0 18 * * 0"
 
@@ -119,7 +121,7 @@ jobs:
       - name: Resolve matrix
         id: set
         env:
-          SELECTED: ${{ inputs.device || 'all' }}
+          SELECTED: ${{ inputs.device || 'zte_zxslc-sr1010' }}
         run: |
           set -euo pipefail
           ALL='[
@@ -164,7 +166,7 @@ jobs:
         run: |
           set -euo pipefail
           REF="${UPSTREAM_REF_INPUT}"
-          if [ -z "$REF" ] || [ "$REF" = "auto" ]; then REF="master"; fi
+          if [ -z "$REF" ] || [ "$REF" = "auto" ]; then REF="next"; fi
           echo "UPSTREAM_REF=${REF}" >> "$GITHUB_ENV"
           echo "BUILD_SCOPE=${{ inputs.scope || 'firmware' }}" >> "$GITHUB_ENV"
           echo "源码: ${REPO_URL} @ ${REF}"
