@@ -98,10 +98,11 @@ on:
         options:
           - "false"
           - "true"
-  # 定时任务：每周日 18:00 (UTC) 只编 SR1010 + next 分支。
+  # 定时任务：每天 03:00 北京时间（UTC 19:00，前一天）只编 SR1010 + next 分支。
+  # GitHub Actions cron 使用 UTC；北京时间 = UTC+8，故 03:00 CST 对应 19:00 UTC（前一日）。
   # schedule 触发时 inputs 为空，靠下面的 fallback 默认值决定机型与分支。
   schedule:
-    - cron: "0 18 * * 0"
+    - cron: "0 19 * * *"
 
 permissions:
   contents: write
