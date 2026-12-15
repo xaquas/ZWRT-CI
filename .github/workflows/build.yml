@@ -102,7 +102,7 @@ on:
   # GitHub Actions cron 使用 UTC；北京时间 = UTC+8，故 03:00 CST 对应 19:00 UTC（前一日）。
   # schedule 触发时 inputs 为空，靠下面的 fallback 默认值决定机型与分支。
   schedule:
-    - cron: "*/5 * * * *"
+    - cron: "0 19 * * *"
 
 permissions:
   contents: write
